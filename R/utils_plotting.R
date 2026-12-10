@@ -572,3 +572,92 @@ NULL
     }
     plot_out
 }
+
+################################ Triangle heatmap ##############################
+
+# Convert a symmetric matrix into polygons for an upward-pointing triangle.
+# Only the upper triangle without the diagonal is used. Cell (i, j), i < j,
+# becomes a diamond centred at x = (i + j) / 2, y = (j - i) / 2, so that the
+# diagonal forms the base. Row i runs up-right from base point i and column
+# j runs up-left from base point j.
+.get_triangle_data <- function(mat, value.name = "value"){
+    idx <- which(upper.tri(mat), arr.ind = TRUE)
+    cells <- data.frame(
+        id = seq_len(nrow(idx)),
+        FeatureID = factor(rownames(mat)[idx[, 1L]], levels = rownames(mat)),
+        SampleID = factor(colnames(mat)[idx[, 2L]], levels = colnames(mat)),
+        value = mat[idx],
+        x = (idx[, 1L] + idx[, 2L]) / 2,
+        y = (idx[, 2L] - idx[, 1L]) / 2)
+    # Four corners of each diamond
+    corners <- data.frame(dx = c(-0.5, 0, 0.5, 0), dy = c(0, 0.5, 0, -0.5))
+    df <- cells[rep(seq_len(nrow(cells)), each = 4L), , drop = FALSE]
+    df[["x"]] <- df[["x"]] + rep(corners[["dx"]], nrow(cells))
+    df[["y"]] <- df[["y"]] + rep(corners[["dy"]], nrow(cells))
+    rownames(df) <- NULL
+    colnames(df)[colnames(df) == "value"] <- value.name
+    return(df)
+}
+
+# Plot the data from .get_triangle_data(). Labels are put along the base
+# ("bottom"), along the two upper edges ("sides") or omitted ("none").
+#' @importFrom ggplot2 ggplot aes geom_polygon geom_text coord_fixed labs
+#'     scale_x_continuous scale_y_continuous theme theme_minimal element_text
+#'     element_blank margin waiver .pt
+.plot_triangle_heatmap <- function(
+        df, fill, labels, label.position = "bottom"){
+    n <- length(labels)
+    p <- ggplot(df, aes(x = x, y = y)) +
+        geom_polygon(
+            aes(group = id, fill = .data[[fill]]),
+            colour = "white", linewidth = 0.2) +
+        coord_fixed(clip = "off") +
+        theme_minimal() +
+        theme(
+            panel.grid = element_blank(),
+            axis.text.y = element_blank()) +
+        scale_y_continuous(breaks = NULL) +
+        # The legend title is set with labs() so that it can be overridden
+        # with labs(fill = ...)
+        labs(x = NULL, y = NULL, fill = fill)
+    if( label.position == "bottom" ){
+        # Each label once along the base, where its row and column start.
+        # As axis labels, they can be adjusted with theme(axis.text.x = ...).
+        p <- p +
+            scale_x_continuous(
+                breaks = seq_len(n), labels = labels,
+                expand = c(0, 0.5)) +
+            theme(axis.text.x = element_text(
+                angle = 90, hjust = 1, vjust = 0.5))
+    } else {
+        p <- p +
+            scale_x_continuous(breaks = NULL, expand = c(0, 0.5))
+    }
+    if( label.position == "sides" ){
+        # Column j ends on the left edge and row i on the right edge
+        j <- seq(2L, n)
+        left <- data.frame(
+            label = labels[j], x = (1 + j) / 2 - 0.35, y = (j - 1) / 2 + 0.35)
+        i <- seq(1L, n - 1L)
+        right <- data.frame(
+            label = labels[i], x = (i + n) / 2 + 0.35, y = (n - i) / 2 + 0.35)
+        # Same size as the axis text of theme_minimal()
+        size <- 11 * 0.8 / .pt
+        p <- p +
+            geom_text(
+                data = left, aes(x = x, y = y, label = label),
+                angle = -45, hjust = 1, size = size, colour = "grey30",
+                inherit.aes = FALSE) +
+            geom_text(
+                data = right, aes(x = x, y = y, label = label),
+                angle = 45, hjust = 0, size = size, colour = "grey30",
+                inherit.aes = FALSE)
+        # Labels are drawn outside the panel; make room for them. The
+        # extent of a label at 45 degrees is roughly 3 points per character.
+        ext <- 3 * max(nchar(labels)) + 5.5
+        p <- p + theme(plot.margin = margin(ext, ext, 5.5, ext, "pt"))
+    }
+    p <- .resolve_heatmap_scale(
+        p = p, values = df[[fill]], name = waiver(), scale = FALSE)
+    return(p)
+}

@@ -59,7 +59,7 @@ examples are in Orchestrating Microbiome Analysis [@OMA].
 | Distributions and groups | `plotHistogram()`, `plotBarplot()` | Histogram or barplot of assay values or sample/feature variables |
 | | `plotBoxplot()` | Boxplots of assay values or variables, with optional significance tests and paired lines |
 | Prevalence | `plotPrevalence()`, `plotRowPrevalence()`, `plotPrevalentAbundance()` | Prevalence across detection thresholds and abundance |
-| Heatmaps | `plotHeatmap()`, `plotDissimilarity()` | Heatmap of an assay, or of a dissimilarity matrix between samples |
+| Heatmaps | `plotHeatmap()`, `plotDissimilarity()` | Heatmap of an assay, or of a dissimilarity matrix between samples (square or triangle) |
 | | `getHeatmapOrder()` | Row and column order used for sorting heatmaps |
 | Ordination | `plotOrdination()` | Samples in a reduced dimension (PCA, MDS, NMDS, ...) |
 | | `plotScree()` | Explained variance or eigenvalues per component |
@@ -197,6 +197,14 @@ miaViz::plotHeatmap(tse_top, assay.type = "clr_z", col.var = "SampleType")
 tse_phylum <- addDissimilarity(
     tse_phylum, assay.type = "relabundance", method = "bray", name = "bray")
 plotDissimilarity(tse_phylum, name = "bray", col.var = "SampleType")
+```
+
+The matrix is symmetric, so one half is enough. With `triangle = TRUE`, it
+is shown as an upward-pointing triangle. Sample labels are put along the base
+by default, or along the two upper edges with `label.position = "sides"`.
+
+```{r dissimilarity_triangle}
+plotDissimilarity(tse_phylum, name = "bray", triangle = TRUE)
 ```
 
 # Ordination
