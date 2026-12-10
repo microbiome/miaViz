@@ -7,7 +7,15 @@
 \usage{
 plotDissimilarity(x, ...)
 
-\S4method{plotDissimilarity}{SummarizedExperiment}(x, name, col.var = NULL, sort.method = "MDS_angle", ...)
+\S4method{plotDissimilarity}{SummarizedExperiment}(
+  x,
+  name,
+  col.var = NULL,
+  sort.method = "MDS_angle",
+  triangle = FALSE,
+  label.position = "bottom",
+  ...
+)
 }
 \arguments{
 \item{x}{A
@@ -35,6 +43,18 @@ leaf ordering), are applied to the dissimilarities directly (see
 applied to the dissimilarity matrix. See \code{\link{getHeatmapOrder}}
 for details. If \code{NULL}, samples are shown in the order of \code{x}.
 (Default: \code{"MDS_angle"})}
+
+\item{triangle}{\code{Logical scalar}. Should the matrix be shown as an
+upward-pointing triangle? Only one half of the matrix is shown, without
+the diagonal. Not available together with \code{col.var} or with
+separate \code{sort.rows} and \code{sort.cols}. (Default: \code{FALSE})}
+
+\item{label.position}{\code{Character scalar}. Where to put the sample
+labels when \code{triangle = TRUE}. \code{"bottom"} labels each sample
+once along the base, where its row and column start. \code{"sides"}
+labels the two upper edges, at the ends of the columns (left edge) and
+rows (right edge). \code{"none"} hides the labels.
+(Default: \code{"bottom"})}
 }
 \value{
 A \code{ggplot2} object.
@@ -43,6 +63,13 @@ A \code{ggplot2} object.
 Plots a sample dissimilarity matrix, stored in \code{metadata(x)}, as a
 heatmap. Samples can be sorted so that similar samples are next to each
 other. The same order is used for both axes.
+
+Because the matrix is symmetric, it can also be shown as an
+upward-pointing triangle (\code{triangle = TRUE}): one half of the matrix,
+rotated 45 degrees so that the diagonal forms the base. Each pair of
+samples is then shown once. Row \eqn{i} runs up to the right from sample
+\eqn{i} on the base and column \eqn{j} runs up to the left from sample
+\eqn{j}; their dissimilarity is where the two meet.
 }
 \examples{
 data(GlobalPatterns)
@@ -59,6 +86,11 @@ plotDissimilarity(tse, "bray", sort.method = "OLO")
 
 # Split rows and columns by sample type
 plotDissimilarity(tse, "bray", col.var = "SampleType")
+
+# Show one half of the matrix as a triangle, with labels on the base or
+# on the two upper edges
+plotDissimilarity(tse, "bray", triangle = TRUE)
+plotDissimilarity(tse, "bray", triangle = TRUE, label.position = "sides")
 
 }
 \seealso{

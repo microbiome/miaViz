@@ -628,6 +628,13 @@ setMethod(
 #' heatmap. Samples can be sorted so that similar samples are next to each
 #' other. The same order is used for both axes.
 #'
+#' Because the matrix is symmetric, it can also be shown as an
+#' upward-pointing triangle (\code{triangle = TRUE}): one half of the matrix,
+#' rotated 45 degrees so that the diagonal forms the base. Each pair of
+#' samples is then shown once. Row \eqn{i} runs up to the right from sample
+#' \eqn{i} on the base and column \eqn{j} runs up to the left from sample
+#' \eqn{j}; their dissimilarity is where the two meet.
+#'
 #' @return
 #' A \code{ggplot2} object.
 #'
@@ -654,6 +661,18 @@ setMethod(
 #' for details. If \code{NULL}, samples are shown in the order of \code{x}.
 #' (Default: \code{"MDS_angle"})
 #'
+#' @param triangle \code{Logical scalar}. Should the matrix be shown as an
+#' upward-pointing triangle? Only one half of the matrix is shown, without
+#' the diagonal. Not available together with \code{col.var} or with
+#' separate \code{sort.rows} and \code{sort.cols}. (Default: \code{FALSE})
+#'
+#' @param label.position \code{Character scalar}. Where to put the sample
+#' labels when \code{triangle = TRUE}. \code{"bottom"} labels each sample
+#' once along the base, where its row and column start. \code{"sides"}
+#' labels the two upper edges, at the ends of the columns (left edge) and
+#' rows (right edge). \code{"none"} hides the labels.
+#' (Default: \code{"bottom"})
+#'
 #' @param ... Additional arguments passed to the facetting, for example
 #' \code{scales} and \code{space} (both default \code{"free"}).
 #'
@@ -673,6 +692,11 @@ setMethod(
 #' # Split rows and columns by sample type
 #' plotDissimilarity(tse, "bray", col.var = "SampleType")
 #'
+#' # Show one half of the matrix as a triangle, with labels on the base or
+#' # on the two upper edges
+#' plotDissimilarity(tse, "bray", triangle = TRUE)
+#' plotDissimilarity(tse, "bray", triangle = TRUE, label.position = "sides")
+#'
 #' @seealso
 #' \code{\link[=plotHeatmap]{plotHeatmap}},
 #' \code{\link[=getHeatmapOrder]{getHeatmapOrder}}
@@ -682,9 +706,18 @@ NULL
 #' @rdname plotDissimilarity
 #' @export
 setMethod("plotDissimilarity", signature = c(x = "SummarizedExperiment"),
-    function(x, name, col.var = NULL, sort.method = "MDS_angle", ...){
+    function(x, name, col.var = NULL, sort.method = "MDS_angle",
+            triangle = FALSE, label.position = "bottom", ...){
         .check_metadata_present(name, x)
         .check_metadata_variable(x, col.var, col = TRUE, multiple = TRUE)
+        if( !.is_a_bool(triangle) ){
+            stop("'triangle' must be TRUE or FALSE.", call. = FALSE)
+        }
+        if( !(.is_a_string(label.position) &&
+                label.position %in% c("bottom", "sides", "none")) ){
+            stop("'label.position' must be \"bottom\", \"sides\" or ",
+                "\"none\".", call. = FALSE)
+        }
         diss <- metadata(x)[[name]]
         if( !is(diss, "dist") ){
             stop("metadata(x)[[name]] must be a 'dist' object.", call. = FALSE)
@@ -704,6 +737,10 @@ setMethod("plotDissimilarity", signature = c(x = "SummarizedExperiment"),
         }
         # Without sorting, samples follow the order of x
         diss <- .reorder_dist(diss, colnames(x))
+        if( triangle ){
+            return(.plot_dissimilarity_triangle(
+                diss, col.var, sort.method, label.position, ...))
+        }
         df <- .get_dissimilarity_data(diss, sort.method, ...)
         # Add sample variables for facetting. Columns are samples in
         # "SampleID" and rows are samples in "FeatureID".
@@ -770,6 +807,32 @@ setMethod("plotDissimilarity", signature = c(x = "SummarizedExperiment"),
         ord <- ord[ getHeatmapOrder(diss, method = method) ]
     }
     return(ord)
+}
+
+# Upper triangle of the dissimilarity matrix, rotated so that it points up.
+# Rows and columns must have the same order, so sort.rows and sort.cols are
+# not supported.
+.plot_dissimilarity_triangle <- function(
+        diss, col.var, sort.method, label.position, sort.rows = NULL,
+        sort.cols = NULL, ...){
+    if( !is.null(col.var) ){
+        stop("'col.var' is not supported with triangle = TRUE.",
+            call. = FALSE)
+    }
+    if( !is.null(sort.rows) || !is.null(sort.cols) ){
+        stop("'sort.rows' and 'sort.cols' are not supported with ",
+            "triangle = TRUE. Use 'sort.method', which sorts rows and ",
+            "columns in the same order.", call. = FALSE)
+    }
+    if( attr(diss, "Size") < 2L ){
+        stop("triangle = TRUE requires at least two samples.", call. = FALSE)
+    }
+    ord <- .get_dist_order(diss, sort.method, "sort.method")
+    mat <- as.matrix(diss)[ord, ord, drop = FALSE]
+    df <- .get_triangle_data(mat, value.name = "Dissimilarity")
+    .plot_triangle_heatmap(
+        df, fill = "Dissimilarity", labels = ord,
+        label.position = label.position)
 }
 
 # Heatmap, optionally with rows and/or columns split by sample variables
