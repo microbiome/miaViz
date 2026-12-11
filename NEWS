@@ -179,3 +179,7 @@ MINOR NOTES
 + plotPrevalence, plotRowPrevalence: until removed, as.relative works as
   documented (earlier only as_relative did)
 + The pkgdown reference page groups the functions into categories
+
+Changes in version 1.23.x
++ plotRDA, plotCCA: repl.underscore is applied also to the vector labels of
+  continuous variables (earlier only to categorical ones) (1.23.1, 2026-12-11)
