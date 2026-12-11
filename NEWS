@@ -182,4 +182,4 @@ MINOR NOTES
 
 Changes in version 1.23.x
 + plotRDA, plotCCA: repl.underscore is applied also to the vector labels of
-  continuous variables (earlier only to categorical ones)
+  continuous variables (earlier only to categorical ones) (1.23.1, 2026-12-11)
