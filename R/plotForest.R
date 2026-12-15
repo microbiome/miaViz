@@ -450,6 +450,7 @@ setMethod("plotForest", signature = c(x = "data.frame"),
 #' @importFrom ggplot2 ggplot aes geom_vline geom_point geom_errorbar geom_text
 #'   annotate coord_cartesian theme_bw theme element_blank scale_x_continuous
 #'   expansion position_dodge position_dodge2 facet_wrap
+#' @importFrom stats as.formula
 .add_forest_main_plot <- function(x, effect.var, ci.lower.var, ci.upper.var,
     id.var, facet.by, color.by, ci.exists){
     # Find x-axis limits for forest plot

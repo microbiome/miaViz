@@ -76,7 +76,6 @@ Suggests:
     mediation,
     miaTime,
     MultiAssayExperiment,
-    patchwork,
     rmarkdown,
     rstatix,
     seriation,

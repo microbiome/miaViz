@@ -239,6 +239,7 @@ setMethod(
 
 
 #' @rdname plotHeatmap
+#' @importFrom SummarizedExperiment colData<-
 #' @export
 setMethod(
     "plotHeatmap",
@@ -338,7 +339,7 @@ setMethod(
 ############################### HELPER FUNCTIONS ###############################
 
 # Retrieve assay values together with the requested metadata.
-#' @importFrom dplyr group_by mutate ungroup
+#' @importFrom dplyr across all_of group_by mutate ungroup
 .get_heatmap_data <- function(
         tse,
         assay.type,
@@ -370,7 +371,7 @@ setMethod(
     # Scale and/or center each feature across samples
     if (scale || center) {
         df <- df |>
-            group_by(FeatureID) |>
+            group_by(across(all_of("FeatureID"))) |>
             mutate(
                 !!assay.type := as.numeric(
                     scale(
@@ -449,8 +450,8 @@ setMethod(
     p <- ggplot(
         df,
         aes(
-            x = SampleID,
-            y = FeatureID,
+            x = .data[["SampleID"]],
+            y = .data[["FeatureID"]],
             fill = .data[[fill]]
         )
     ) +

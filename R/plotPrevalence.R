@@ -22,8 +22,8 @@
 #'   (Default: \code{20})
 #'
 #'   \item{If \code{!is.null(rank)} matching arguments are passed on to
-#'     \code{\link[=agglomerate-methods]{agglomerateByRank}}. See
-#'     \code{\link[=agglomerate-methods]{?agglomerateByRank}} for more details.
+#'     \code{\link[mia:agglomerate-methods]{agglomerateByRank}}. See
+#'     \code{\link[mia:agglomerate-methods]{?agglomerateByRank}} for more details.
 #'   }
 #'
 #'   \item{additional arguments for plotting. See

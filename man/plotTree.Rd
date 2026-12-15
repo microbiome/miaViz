@@ -146,7 +146,7 @@ connect the tips to the heatmap? (Default: \code{TRUE})
 \code{x}. (Default: \code{tree.name = "phylo"})}
 }
 \value{
-a \code{\link{ggtree}} plot
+a \code{\link[ggtree:ggtree]{ggtree}} plot
 }
 \description{
 Based on the stored data in a \code{TreeSummarizedExperiment} a tree can

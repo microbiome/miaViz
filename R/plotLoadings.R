@@ -532,7 +532,7 @@ setMethod("plotLoadings", signature = c(x = "matrix"),
     # Final wrangle, set facets and order the data
     plot_out <- plot_out +
         scale_y_reordered() +
-        facet_wrap(vars(factor(PC, levels = pc_levels)), scales = "free") +
+        facet_wrap(vars(factor(.data[["PC"]], levels = pc_levels)), scales = "free") +
         labs(
             x = if( absolute.scale ) "Loading (absolute value)" else "Loading",
             y = NULL)

@@ -11,13 +11,13 @@
 #' @param x \code{Character scalar}. Specifies the column-level metadata field
 #' to show on the x-axis.
 #'   Alternatively, an \link{AsIs} vector or data.frame, see
-#'   \code{?\link{retrieveFeatureInfo}} or \code{?\link{retrieveCellInfo}}. Must
+#'   \code{?\link[scater:retrieveFeatureInfo]{retrieveFeatureInfo}} or \code{?\link[scater:retrieveCellInfo]{retrieveCellInfo}}. Must
 #'   result in a returned \code{character} or \code{factor} vector.
 #'
 #' @param y \code{Character scalar}. Specifies the column-level metadata to
 #' show on the y-axis.
 #'   Alternatively, an \link{AsIs} vector or data.frame, see
-#'   \code{?\link{retrieveFeatureInfo}} or \code{?\link{retrieveCellInfo}}. Must
+#'   \code{?\link[scater:retrieveFeatureInfo]{retrieveFeatureInfo}} or \code{?\link[scater:retrieveCellInfo]{retrieveCellInfo}}. Must
 #'   result in a returned \code{character} or \code{factor} vector.
 #'
 #' @param ... additional arguments for plotting. See

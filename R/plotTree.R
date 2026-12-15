@@ -137,7 +137,7 @@
 #' If \code{show.label} or \code{show.highlight.label} have the same length
 #' as the number of nodes, the vector will be used to relabel the nodes.
 #'
-#' @return a \code{\link{ggtree}} plot
+#' @return a \code{\link[ggtree:ggtree]{ggtree}} plot
 #'
 #' @seealso
 #' \code{\link[mia:agglomerate-methods]{agglomerateByRanks}}
@@ -540,6 +540,7 @@ setMethod("plotRowTree", signature = c(x = "TreeSummarizedExperiment"),
 # The original row/col names are kept in a temporary rowData/colData column
 # while the tree is trimmed.
 .ORIGINAL_NAMES_COL <- ".miaViz_original_name"
+#' @importFrom SummarizedExperiment colData<-
 .store_original_names <- function(x, type){
     if( type == "row" ){
         rowData(x)[[.ORIGINAL_NAMES_COL]] <- rownames(x)
@@ -548,6 +549,7 @@ setMethod("plotRowTree", signature = c(x = "TreeSummarizedExperiment"),
     }
     return(x)
 }
+#' @importFrom SummarizedExperiment colData<-
 .pop_original_names <- function(x, type){
     if( type == "row" ){
         nms <- rowData(x)[[.ORIGINAL_NAMES_COL]]

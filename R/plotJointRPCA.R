@@ -210,6 +210,7 @@ NULL
 
 #' @rdname plotJointRPCA
 #' @export
+#' @importFrom S4Vectors SimpleList
 setMethod("plotJointRPCA", signature = c(x = "MultiAssayExperiment"),
     function(x, dimred, ...){
         .check_metadata_present(dimred, x)
@@ -269,7 +270,7 @@ setMethod("plotJointRPCA", signature = c(x = "SingleCellExperiment"),
 }
 
 # Get feature loadings that will be plotted as vectors
-#' @importFrom dplyr group_by slice_max ungroup
+#' @importFrom dplyr across all_of group_by slice_max ungroup
 .get_joint_rpca_vector_data <- function(
         tse, reduced_dim, add.vectors, ignore.case = FALSE, ntop = 10, ...){
     if( !.is_a_bool(ignore.case) ){
@@ -313,8 +314,8 @@ setMethod("plotJointRPCA", signature = c(x = "SingleCellExperiment"),
                 sqrt(vector_data[[xvar]]^2 + vector_data[[yvar]]^2)
 
             vector_data <- vector_data |>
-                group_by(Layer) |>
-                slice_max(length_temporary, n = ntop, with_ties = FALSE) |>
+                group_by(across(all_of("Layer"))) |>
+                slice_max(.data[["length_temporary"]], n = ntop, with_ties = FALSE) |>
                 ungroup()
 
             vector_data[["length_temporary"]] <- NULL
