@@ -723,8 +723,8 @@ setMethod("plotOrdination", signature = c(x = "SingleCellExperiment"),
     p <- p + geom_label_repel(
         data = df_centroids,
         mapping = aes(
-            x = x_centroid,
-            y = y_centroid,
+            x = .data[["x_centroid"]],
+            y = .data[["y_centroid"]],
             label = .data[[grouping_var]])
     )
     return(p)
