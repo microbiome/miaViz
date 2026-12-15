@@ -14,6 +14,7 @@
 NULL
 
 #' @rdname plotNMDS
+#' @importFrom scater plotReducedDim
 #' @export
 plotNMDS <- function(x, ..., ncomponents = 2){
     plotReducedDim(x, ncomponents = ncomponents, dimred = "NMDS", ...)

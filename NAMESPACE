@@ -91,6 +91,7 @@ importFrom(DelayedArray,
 )
 importFrom(DirichletMultinomial,mixture)
 importFrom(S4Vectors,
+  SimpleList,
   metadata,
   unfactor
 )
@@ -101,6 +102,7 @@ importFrom(SingleCellExperiment,
   reducedDims
 )
 importFrom(SummarizedExperiment,
+  "colData<-",
   "rowData<-",
   assay,
   colData,
@@ -232,17 +234,21 @@ importFrom(scales,
   rescale
 )
 importFrom(scater,
+  plotReducedDim,
   retrieveCellInfo,
   retrieveFeatureInfo
 )
 importFrom(stats,
   as.dist,
+  as.formula,
   cov2cor,
+  density,
   dist,
   formula,
   hclust,
   median,
   qt,
+  quantile,
   runif,
   sd,
   setNames

@@ -681,7 +681,7 @@ setMethod("plotOrdination", signature = c(x = "SingleCellExperiment"),
     p <- p +
         geom_point(
             data = df_centroids,
-            aes(x = x_centroid, y = y_centroid),
+            aes(x = .data[["x_centroid"]], y = .data[["y_centroid"]]),
             size = 5,
             shape = 4,  # cross
             stroke = 2  # thick border
@@ -697,7 +697,7 @@ setMethod("plotOrdination", signature = c(x = "SingleCellExperiment"),
         dplyr::left_join(df_centroids, by = grouping_var)
     # Connect points with centroids
     p <- p + geom_segment(data = df, aes(
-        x = x_centroid, y = y_centroid,
+        x = .data[["x_centroid"]], y = .data[["y_centroid"]],
         xend = .data[[attributes(df)[["x"]]]],
         yend = .data[[attributes(df)[["y"]]]]
     ), alpha = 0.4)
@@ -713,8 +713,8 @@ setMethod("plotOrdination", signature = c(x = "SingleCellExperiment"),
     p <- p + geom_segment(
         data = df_centroids,
         aes(
-            x = x_global, y = y_global,
-            xend = x_centroid, yend = y_centroid,
+            x = .data[["x_global"]], y = .data[["y_global"]],
+            xend = .data[["x_centroid"]], yend = .data[["y_centroid"]],
         ),
         arrow = arrow(length = unit(0.2, "cm"), type = "closed"),
         size = 1
@@ -723,8 +723,8 @@ setMethod("plotOrdination", signature = c(x = "SingleCellExperiment"),
     p <- p + geom_label_repel(
         data = df_centroids,
         mapping = aes(
-            x = x_centroid,
-            y = y_centroid,
+            x = .data[["x_centroid"]],
+            y = .data[["y_centroid"]],
             label = .data[[grouping_var]])
     )
     return(p)
@@ -750,6 +750,7 @@ setMethod("plotOrdination", signature = c(x = "SingleCellExperiment"),
 
 # This methods coors the backrounds based on the point density. This creates
 # "landscape plots".
+#' @importFrom stats density
 .add_point_density <- function(p, df, adjust = 1, ...){
     # Calculate the correct smoothing bandwidth. We could use the default
     # values, but this custom bandwidth helps us to highlight the density
@@ -772,6 +773,7 @@ setMethod("plotOrdination", signature = c(x = "SingleCellExperiment"),
 
 # This function calculates the smoothing bandwidth. It highlights better point-
 # rich areas than the default choice.
+#' @importFrom stats quantile
 .get_bandwidth <- function(x){
     r <- quantile(x, c(0.25, 0.75))
     4 * 1.06 * min(sd(x), (r[[2]] - r[[1]])/1.34) * length(x)^(-0.2)

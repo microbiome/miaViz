@@ -163,7 +163,7 @@ the key for subsetting the \code{metadata(x)} to a graph object.
 (Default: \code{"graph"})}
 }
 \value{
-a \code{\link{ggtree}} plot
+a \code{\link[ggtree:ggtree]{ggtree}} plot
 }
 \description{
 \code{plotGraph} plots an \code{igraph} object with additional information

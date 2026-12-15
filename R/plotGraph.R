@@ -99,7 +99,7 @@
 #' graph types which can be converted by \code{tidygraph::as_tbl_graph} can
 #' be used.
 #'
-#' @return a \code{\link{ggtree}} plot
+#' @return a \code{\link[ggtree:ggtree]{ggtree}} plot
 #'
 #' @name plotGraph
 #'

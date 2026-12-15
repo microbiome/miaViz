@@ -912,8 +912,8 @@ setMethod("plotBoxplot", signature = c(object = "SummarizedExperiment"),
             .x[["y_point"]] <- swarm[["y"]]
             return(.x)
         }) |>
-        arrange(.row_id) |>
-        select(-.row_id)
+        arrange(.data[[".row_id"]]) |>
+        select(-all_of(".row_id"))
     return(df)
 }
 
@@ -959,13 +959,14 @@ setMethod("plotBoxplot", signature = c(object = "SummarizedExperiment"),
             .x[["y_point"]] <- .x[[y]]
             return(.x)
         }) |>
-        arrange(.row_id) |>
-        select(-.row_id)
+        arrange(.data[[".row_id"]]) |>
+        select(-all_of(".row_id"))
     return(df)
 }
 
 # This function calculates significance between the groups
 #' @importFrom dplyr group_by across all_of arrange ungroup
+#' @importFrom stats as.formula
 .calculate_significance <- function(
         df, y, x, facet.by, fill.by, group.by, pair.by, features,
         paired = !is.null(pair.by),
@@ -1090,7 +1091,7 @@ setMethod("plotBoxplot", signature = c(object = "SummarizedExperiment"),
             as.data.frame() |>
             group_by(across(all_of(box_vars))) |>
             summarise(
-                x_point = x_point[[1L]],
+                x_point = .data[["x_point"]][[1L]],
                 y_max = .max_finite(c(.data[[y]], .data[["y_point"]])),
                 .groups = "drop") |>
             as.data.frame()
@@ -1102,16 +1103,16 @@ setMethod("plotBoxplot", signature = c(object = "SummarizedExperiment"),
             dplyr::left_join(xpos, by = setNames(
                 c(comparison_vars, grouping_vars), c("group1", grouping_vars))
                 ) |>
-            rename(x1 = x_point) |>
+            rename(x1 = "x_point") |>
             dplyr::left_join(xpos, by = setNames(
                 c(comparison_vars, grouping_vars), c("group2", grouping_vars))
                 ) |>
-            rename(x2 = x_point) |>
+            rename(x2 = "x_point") |>
             mutate(
-                xmin = pmin(x1, x2),
-                xmax = pmax(x1, x2)
+                xmin = pmin(.data[["x1"]], .data[["x2"]]),
+                xmax = pmax(.data[["x1"]], .data[["x2"]])
             ) |>
-            dplyr::select(-x1, -x2)
+            dplyr::select(-all_of(c("x1", "x2")))
 
         # Calculate y axis positions. A bracket is placed above all the boxes
         # it spans, i.e., also above the boxes between the compared groups.
@@ -1185,6 +1186,7 @@ setMethod("plotBoxplot", signature = c(object = "SummarizedExperiment"),
 }
 
 # This function is the main plotter function
+#' @importFrom stats as.formula
 .plot_boxplot <- function(
         df, add.box = TRUE, add.points = TRUE, scales = "fixed",
         add.proportion = FALSE, add.threshold = FALSE,
