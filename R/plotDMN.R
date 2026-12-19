@@ -62,7 +62,11 @@ setMethod("plotDMNFit", signature = c(x = "SummarizedExperiment"),
                     "parameter set as true instead."))
             dmn <- metadata(x)[[name]]
         }
-        fit_FUN <- mia:::.get_dmn_fit_FUN(type)
+        type <- match.arg(type)
+        fit_FUN <- switch(type,
+            laplace = DirichletMultinomial::laplace,
+            AIC = DirichletMultinomial::AIC,
+            BIC = DirichletMultinomial::BIC)
         #
         k <- vapply(dmn, function(d){ncol(mixture(d))}, numeric(1))
         fit <- vapply(dmn, fit_FUN, numeric(1))
